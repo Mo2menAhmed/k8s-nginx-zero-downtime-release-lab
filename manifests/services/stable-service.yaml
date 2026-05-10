@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: release-stable
+  namespace: release-lab
+  labels:
+    app: release-demo
+    role: stable
+spec:
+  # The stable service starts on blue/v1. Promotion and rollback scripts patch
+  # this selector to switch production traffic without changing the hostname.
+  selector:
+    app: release-demo
+    track: blue
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

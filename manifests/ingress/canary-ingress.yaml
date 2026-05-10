@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: release-green-canary
+  namespace: release-lab
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    # ingress-nginx merges this canary rule with the stable release.local rule.
+    nginx.ingress.kubernetes.io/canary: "true"
+    # Send roughly 10% of matching requests to green/v2. With small curl loops,
+    # the observed percentage can vary because the split is probabilistic.
+    nginx.ingress.kubernetes.io/canary-weight: "10"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: release.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: release-green
+                port:
+                  number: 80

@@ -1,0 +1,11 @@
+.DS_Store
+*.log
+*.tmp
+
+# Local test output
+traffic-results.txt
+
+# kubeconfig or generated local secrets, if you create any while experimenting
+kubeconfig*
+*.key
+*.crt

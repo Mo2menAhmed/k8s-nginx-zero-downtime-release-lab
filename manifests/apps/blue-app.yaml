@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: release-blue
+  namespace: release-lab
+  labels:
+    app: release-demo
+    track: blue
+    version: v1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: release-demo
+      track: blue
+  template:
+    metadata:
+      labels:
+        app: release-demo
+        track: blue
+        version: v1
+    spec:
+      containers:
+        - name: app
+          image: hashicorp/http-echo:1.0
+          args:
+            # This response makes traffic routing easy to see in curl output.
+            - "-text=Hello from BLUE version v1"
+            - "-listen=:8080"
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10

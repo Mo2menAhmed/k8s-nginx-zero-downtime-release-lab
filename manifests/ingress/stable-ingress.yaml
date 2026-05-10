@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: release-stable
+  namespace: release-lab
+  annotations:
+    # Use the community ingress-nginx controller.
+    kubernetes.io/ingress.class: nginx
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: release.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                # This service represents production. It initially points to
+                # blue/v1, then promotion can point it to green/v2.
+                name: release-stable
+                port:
+                  number: 80
